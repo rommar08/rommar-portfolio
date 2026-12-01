@@ -1,0 +1,148 @@
+{
+  "profile": {
+    "brand": "Rommar.dev",
+    "greeting": "Welcome to",
+    "heroTitle": "My Portfolio",
+    "name": "Rommar Talento Samonte",
+    "firstName": "Rommar",
+    "lastName": "Samonte",
+    "role": "Aspiring Back End Developer",
+    "typewriterRoles": [
+      "Aspiring Back End Developer",
+      "BSIT Student @ UCN",
+      "Java & Web Enthusiast",
+      "Building Clean Systems"
+    ],
+    "heroBio": "Curiosity sparked it, now it's my passion. I enjoy experimenting with code, exploring back-end architecture, and turning ideas into reliable software.",
+    "aboutParagraph1": "I'm a 1st-year Bachelor of Science in Information Technology (BSIT) student and an aspiring professional in the IT field, based in Daet, Camarines Norte, Philippines.",
+    "aboutParagraph2": "I'm building a strong foundation in programming with a focus on back-end development, learning modern web technologies, and turning ideas into working, impactful software.",
+    "location": "Daet, Camarines Norte, Philippines",
+    "email": "rommarsamonte08@gmail.com",
+    "pfp": "/images/pfp.png",
+    "resume": "/Rommar_Samonte_Resume.pdf",
+    "lanyardTag": "BSIT • BACK END DEV",
+    "lanyardStrap": "Rommar Samonte",
+    "lanyardFooter": "PORTFOLIO 2026",
+    "spotifyUrl": "https://open.spotify.com/playlist/6HrWwuC0oni3Nfs6o9Nj8s?si=3m_3Wd1ATAq9UBg9s-q-iw",
+    "playlistName": "My Daily Rotation",
+    "playlistCreator": "Rommar",
+    "socials": [
+      {
+        "id": "soc-ig",
+        "platform": "Instagram",
+        "handle": "@rommarsamonte",
+        "url": "https://www.instagram.com/rommarsamonte"
+      },
+      {
+        "id": "soc-fb",
+        "platform": "Facebook",
+        "handle": "Rommar Samonte",
+        "url": "https://www.facebook.com/SamonteMar"
+      },
+      {
+        "id": "soc-gh",
+        "platform": "GitHub",
+        "handle": "@rommar08",
+        "url": "https://github.com/rommar08"
+      }
+    ]
+  },
+  "education": [
+    {
+      "id": "edu-1",
+      "logo": "/images/svpi-logo.jpg",
+      "school": "San Vicente Parochial Inc.",
+      "program": "Junior High School",
+      "period": "2020 - 2022"
+    },
+    {
+      "id": "edu-2",
+      "logo": "/images/froilan-logo.jpg",
+      "school": "Froilan D. Lopez High School",
+      "program": "Junior High School",
+      "period": "2022 - 2024"
+    },
+    {
+      "id": "edu-3",
+      "logo": "/images/aclc-logo.jpg",
+      "school": "ACLC College of Daet",
+      "program": "Senior High School - TVL CSS Strand",
+      "period": "2024 - 2026"
+    },
+    {
+      "id": "edu-4",
+      "logo": "/images/ucn-logo.jpg",
+      "school": "University Of Camarines Norte",
+      "program": "Bachelor of Science in Information Technology",
+      "period": "Current"
+    }
+  ],
+  "experience": [
+    {
+      "id": "exp-1",
+      "logo": "/images/ucn-logo.jpg",
+      "organization": "BSIT Student Developer",
+      "role": "Back-End & Academic Projects",
+      "period": "Present"
+    }
+  ],
+  "projects": [],
+  "certificates": [
+    {
+      "id": "cert-1",
+      "title": "Certificate of Attendance - Basic Java Programming",
+      "issuer": "Programming Workshop",
+      "date": "2025",
+      "image": "/images/certificate.jpg"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-1",
+      "title": "Academic Milestone 1",
+      "issuer": "Recognition",
+      "date": "2025",
+      "description": "Award photo coming soon — editable from Admin.",
+      "image": ""
+    },
+    {
+      "id": "ach-2",
+      "title": "Academic Milestone 2",
+      "issuer": "Recognition",
+      "date": "2026",
+      "description": "Award photo coming soon — editable from Admin.",
+      "image": ""
+    }
+  ],
+  "techStack": [
+    { "id": "tech-java", "name": "Java", "color": "#F89820", "iconKey": "java" },
+    { "id": "tech-js", "name": "JavaScript", "color": "#F7DF1E", "iconKey": "javascript" },
+    { "id": "tech-css", "name": "CSS3", "color": "#2965F1", "iconKey": "css" },
+    { "id": "tech-html", "name": "HTML5", "color": "#E34F26", "iconKey": "html" },
+    { "id": "tech-gh", "name": "GitHub", "color": "#60a5fa", "iconKey": "github" },
+    { "id": "tech-vercel", "name": "Vercel", "color": "#60a5fa", "iconKey": "vercel" },
+    { "id": "tech-gemini", "name": "Gemini", "color": "#8AB4F8", "iconKey": "gemini" },
+    { "id": "tech-claude", "name": "Claude", "color": "#D97757", "iconKey": "claude" }
+  ],
+  "tracks": [
+    { "id": "trk-1", "title": "It’s Me", "artist": "ILLIT", "duration": "02:58" },
+    { "id": "trk-2", "title": "Magnetic", "artist": "ILLIT", "duration": "02:40" },
+    { "id": "trk-3", "title": "Psycho", "artist": "BABYMONSTER", "duration": "03:12" },
+    { "id": "trk-4", "title": "Drip", "artist": "BABYMONSTER", "duration": "03:01" },
+    { "id": "trk-5", "title": "GO!", "artist": "CORTIS", "duration": "02:55" },
+    { "id": "trk-6", "title": "REDRED", "artist": "CORTIS", "duration": "03:08" },
+    { "id": "trk-7", "title": "FaSHioN", "artist": "CORTIS", "duration": "02:49" },
+    { "id": "trk-8", "title": "DAM", "artist": "SB19", "duration": "03:27" },
+    { "id": "trk-9", "title": "VISA", "artist": "SB19", "duration": "03:18" },
+    { "id": "trk-10", "title": "DUNGKA!", "artist": "SB19", "duration": "03:35" }
+  ],
+  "comments": [
+    {
+      "id": "cmt-1",
+      "name": "Rommar Samonte",
+      "message": "Welcome to my updated portfolio! Feel free to leave a message or feedback below.",
+      "avatar": "/images/pfp.png",
+      "createdAt": "2026-12-01T12:00:00.000Z"
+    }
+  ]
+}
