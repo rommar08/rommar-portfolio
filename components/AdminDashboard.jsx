@@ -82,7 +82,7 @@ function ImageField({ label, value, onChange, category = "media", accept = "imag
           />
           <div className="flex items-center gap-2">
             <label className="btn-secondary !px-3.5 !py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer">
-              <ImagePlus className="w-3.5 h-3.5 text-blue-400" />
+              <ImagePlus className="w-3.5 h-3.5 text-[#eeece8]" />
               <span>{uploading ? "Uploading..." : "Upload File"}</span>
               <input
                 type="file"
@@ -123,6 +123,7 @@ export default function AdminDashboard({ initialAuthenticated, initialData }) {
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
+    document.documentElement.setAttribute("data-theme", "dark");
     document.documentElement.classList.add("dark");
   }, []);
 
@@ -213,23 +214,23 @@ export default function AdminDashboard({ initialAuthenticated, initialData }) {
 
   if (!authenticated) {
     return (
-      <main className="min-h-screen bg-[#050816] text-slate-100 flex items-center justify-center p-5 relative">
+      <main className="min-h-screen bg-[#0a0a0a] text-slate-100 flex items-center justify-center p-5 relative">
         <CosmicBackground dark />
         <div className="w-full max-w-md glass-card p-7 sm:p-9 space-y-6">
           <div className="flex items-center justify-between">
             <Link
               href="/"
-              className="text-xs text-slate-400 hover:text-blue-400 inline-flex items-center gap-1.5 transition"
+              className="text-xs text-slate-400 hover:text-[#eeece8] inline-flex items-center gap-1.5 transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Portfolio
             </Link>
-            <span className="text-[11px] font-mono-code text-blue-400">
+            <span className="text-[11px] font-mono-code text-[#eeece8]">
               ADMIN PORTAL
             </span>
           </div>
 
           <div className="text-center space-y-2 pt-2">
-            <div className="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-400/30 text-blue-400 grid place-items-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-400/30 text-[#eeece8] grid place-items-center mx-auto">
               <Lock className="w-5 h-5" />
             </div>
             <h1 className="font-display text-2xl font-extrabold">
@@ -297,14 +298,14 @@ export default function AdminDashboard({ initialAuthenticated, initialData }) {
     updateData((d) => ({ ...d, profile: { ...d.profile, [key]: val } }));
 
   return (
-    <main className="min-h-screen bg-[#050816] text-slate-100 relative pb-20">
+    <main className="min-h-screen bg-[#0a0a0a] text-slate-100 relative pb-20">
       <CosmicBackground dark />
 
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050816]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0a0a0a]/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="font-mono-code font-bold text-blue-400">&gt;_</span>
+            <span className="font-mono-code font-bold text-[#eeece8]">&gt;_</span>
             <h1 className="font-display font-bold text-lg">
               Rommar Portfolio Admin
             </h1>
@@ -368,7 +369,7 @@ export default function AdminDashboard({ initialAuthenticated, initialData }) {
                 onClick={() => setTab(id)}
                 className={`lg:w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer shrink-0 ${
                   tab === id
-                    ? "bg-blue-600 text-white shadow-lg"
+                    ? "bg-[#eeece8] text-[#0a0a0a] shadow-lg"
                     : "text-slate-300 hover:bg-white/5"
                 }`}
               >
@@ -690,7 +691,7 @@ export default function AdminDashboard({ initialAuthenticated, initialData }) {
               {projects.map((p, idx) => (
                 <div key={p.id} className="glass-card p-5 space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono-code text-blue-400">
+                    <span className="text-xs font-mono-code text-[#eeece8]">
                       Project #{idx + 1}
                     </span>
                     <button
@@ -1227,7 +1228,7 @@ export default function AdminDashboard({ initialAuthenticated, initialData }) {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-xl font-bold flex items-center gap-2">
-                    <Briefcase className="w-5 h-5 text-blue-400" /> Experience
+                    <Briefcase className="w-5 h-5 text-[#eeece8]" /> Experience
                   </h2>
                   <button
                     type="button"

@@ -8,19 +8,18 @@ export default function Preloader() {
 
   useEffect(() => {
     try {
-      if (sessionStorage.getItem("rommar_preloaded")) {
+      if (sessionStorage.getItem("rommar_gate_seen")) {
         setDone(true);
         return;
       }
     } catch {}
 
-    let start = performance.now();
-    const duration = 850;
+    const start = performance.now();
+    const duration = 750;
     let raf = 0;
 
     const tick = (now) => {
-      const elapsed = now - start;
-      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+      const pct = Math.min(100, Math.round(((now - start) / duration) * 100));
       setProgress(pct);
       if (pct < 100) {
         raf = requestAnimationFrame(tick);
@@ -28,9 +27,9 @@ export default function Preloader() {
         setTimeout(() => {
           setDone(true);
           try {
-            sessionStorage.setItem("rommar_preloaded", "1");
+            sessionStorage.setItem("rommar_gate_seen", "1");
           } catch {}
-        }, 160);
+        }, 140);
       }
     };
 
@@ -43,23 +42,25 @@ export default function Preloader() {
       {!done && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.45, ease: "easeInOut" } }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#050816] text-white px-6"
+          exit={{ opacity: 0, transition: { duration: 0.65, ease: "easeInOut" } }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0a0a0a] text-[#eeece8] px-6"
         >
-          <div className="flex flex-col items-center w-full max-w-xs">
-            <div className="font-display text-6xl sm:text-7xl font-extrabold tracking-tight tabular-nums">
-              {progress}
-              <span className="text-[#3b82f6]">%</span>
+          <div className="w-full max-w-xs space-y-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-mono-code tracking-[0.18em] uppercase text-[#eeece8]/60">
+                Rommar Samonte
+              </span>
+              <span className="font-display text-3xl font-light tabular-nums">
+                {progress}
+                <span className="text-[#eeece8]/60">%</span>
+              </span>
             </div>
-            <div className="mt-5 w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
+            <div className="w-full h-[2px] bg-[#eeece8]/15 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-blue-600 via-blue-400 to-indigo-400 transition-[width] duration-75"
+                className="h-full bg-[#eeece8] transition-[width] duration-75"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="mt-4 text-xs tracking-[0.28em] uppercase text-slate-400">
-              Loading assets...
-            </p>
           </div>
         </motion.div>
       )}

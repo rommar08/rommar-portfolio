@@ -1,16 +1,12 @@
-import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-display",
-});
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-sans",
 });
+
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
@@ -33,7 +29,8 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`dark ${jakarta.variable} ${inter.variable} ${mono.variable}`}
+      data-theme="dark"
+      className={`dark ${jakarta.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <body>{children}</body>

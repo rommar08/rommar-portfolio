@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
-  ArrowRight,
+  ArrowUpRight,
   Award,
   Code2,
   Download,
@@ -23,13 +23,10 @@ const TABS = [
   { id: "tech", label: "Tech Stack", Icon: Layers },
 ];
 
-export default function PortfolioSection({
-  data,
-  activeTab,
-  setActiveTab,
-}) {
+export default function PortfolioSection({ data, activeTab, setActiveTab }) {
   const [selectedProject, setSelectedProject] = useState(null);
-  const [lightbox, setLightbox] = useState(null); // { src, title, downloadable }
+  const [hoveredProjId, setHoveredProjId] = useState(null);
+  const [lightbox, setLightbox] = useState(null);
   const lightboxImgRef = useRef(null);
 
   useEffect(() => {
@@ -60,19 +57,34 @@ export default function PortfolioSection({
   const techStack = data?.techStack || [];
 
   return (
-    <section id="portfolio" className="max-w-7xl mx-auto px-5 sm:px-8 py-20 md:py-28">
-      <div className="text-center mb-10">
-        <p className="text-xs font-mono-code uppercase tracking-[0.28em] text-blue-400 mb-3">
-          Showcase
-        </p>
-        <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
-          Portfolio
-        </h2>
+    <section
+      id="portfolio"
+      data-band="dark"
+      data-chapter="(03) Selected work"
+      className="max-w-[1360px] mx-auto px-5 sm:px-10 lg:px-16 py-24 sm:py-32"
+    >
+      {/* Editorial Section Header */}
+      <div className="editorial-divider mb-6" />
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+        <div className="flex items-center gap-6">
+          <span className="text-xs font-mono-code text-[var(--fg-muted)]">
+            (03)
+          </span>
+          <span className="section-label">Selected Work &amp; Skills</span>
+        </div>
+        <span className="text-xs text-[var(--fg-muted)]">
+          Projects, certificates, awards &amp; stack
+        </span>
       </div>
 
-      {/* Segmented Pill Tab Bar */}
-      <div className="flex justify-center mb-10">
-        <div className="glass-card !rounded-2xl p-1.5 inline-flex flex-wrap justify-center gap-1.5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.035em] leading-[1.02]">
+          Work I&apos;ve had
+          <br />a hand in
+        </h2>
+
+        {/* Segmented Editorial Tab Switcher */}
+        <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] self-start lg:self-end">
           {TABS.map(({ id, label, Icon }) => {
             const active = activeTab === id;
             return (
@@ -80,18 +92,18 @@ export default function PortfolioSection({
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`relative px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition cursor-pointer ${
-                  active ? "text-white" : "text-[var(--mut)] hover:text-[var(--fg)]"
+                className={`relative px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition cursor-pointer ${
+                  active ? "text-[var(--canvas)]" : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
                 }`}
               >
                 {active && (
                   <motion.span
-                    layoutId="portfolio-tab-pill"
+                    layoutId="editorial-tab-pill"
                     transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 shadow-[0_8px_22px_-6px_rgba(37,99,235,0.75)]"
+                    className="absolute inset-0 rounded-full bg-[var(--fg)]"
                   />
                 )}
-                <Icon className="relative z-10 w-4 h-4" />
+                <Icon className="relative z-10 w-3.5 h-3.5" />
                 <span className="relative z-10">{label}</span>
               </button>
             );
@@ -110,71 +122,85 @@ export default function PortfolioSection({
             transition={{ duration: 0.25 }}
           >
             {projects.length === 0 ? (
-              <div className="glass-card p-10 text-center max-w-2xl mx-auto">
-                <FolderGit2 className="w-10 h-10 text-blue-400 mx-auto mb-3 opacity-80" />
-                <h3 className="font-display text-xl font-bold mb-2">
-                  Projects Coming Soon
+              <div className="border-y border-[var(--line)] py-16 text-center">
+                <FolderGit2 className="w-8 h-8 text-[var(--fg-muted)] mx-auto mb-3 opacity-85" />
+                <h3 className="font-display text-2xl font-bold mb-2">
+                  Projects in progress
                 </h3>
-                <p className="text-sm text-[var(--mut)]">
-                  Currently building back-end and full-stack projects. You can
-                  add new projects with screenshots anytime from the Admin
-                  panel.
+                <p className="text-sm text-[var(--fg-muted)] max-w-md mx-auto">
+                  Currently building back-end and web applications. Add new
+                  projects with screenshots anytime from the Admin panel.
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {projects.map((proj) => (
-                  <article
-                    key={proj.id}
-                    className="glass-card flex flex-col justify-between p-4 group"
-                  >
-                    <div>
-                      <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-900/90 border border-slate-800 mb-4">
-                        {proj.image ? (
-                          <img
-                            src={proj.image}
-                            alt={proj.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 bg-gradient-to-br from-slate-900 to-blue-950/40">
-                            <Code2 className="w-10 h-10 text-blue-400/70 mb-2" />
-                            <span className="text-xs font-mono-code">
-                              {proj.title}
-                            </span>
-                          </div>
-                        )}
+              <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+                {projects.map((proj, idx) => {
+                  const isHovered = hoveredProjId === proj.id;
+                  return (
+                    <article
+                      key={proj.id}
+                      onMouseEnter={() => setHoveredProjId(proj.id)}
+                      onMouseLeave={() => setHoveredProjId(null)}
+                      onClick={() => setSelectedProject(proj)}
+                      className="group relative py-8 sm:py-10 grid md:grid-cols-12 gap-4 items-center cursor-pointer transition"
+                    >
+                      <div className="md:col-span-1 text-xs font-mono-code text-[var(--fg-muted)]">
+                        {String(idx + 1).padStart(2, "0")}
                       </div>
-                      <h3 className="font-display text-lg font-bold tracking-tight">
-                        {proj.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-[var(--mut)] line-clamp-3 leading-relaxed">
-                        {proj.shortDescription || proj.description}
-                      </p>
-                    </div>
 
-                    <div className="mt-5 pt-4 border-t border-[var(--line)] flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProject(proj)}
-                        className="btn-secondary !px-4 !py-2 text-xs inline-flex items-center gap-1.5"
-                      >
-                        <span>Details</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                      {proj.liveUrl && (
-                        <a
-                          href={proj.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-blue-400 hover:underline inline-flex items-center gap-1"
-                        >
-                          Live <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                      <div className="md:col-span-6 space-y-2">
+                        <h3 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] group-hover:translate-x-2 transition-transform duration-300">
+                          {proj.title}
+                        </h3>
+                        <p className="text-sm text-[var(--fg-muted)] max-w-lg line-clamp-2">
+                          {proj.shortDescription || proj.description}
+                        </p>
+                      </div>
+
+                      <div className="md:col-span-4 flex flex-wrap md:justify-end gap-2">
+                        {(proj.technologies || []).slice(0, 4).map((tech) => (
+                          <span
+                            key={tech}
+                            className="text-xs text-[var(--fg-muted)] inline-flex items-center gap-1.5"
+                          >
+                            <span className="w-1 h-1 rounded-full bg-[var(--fg)]" />
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="md:col-span-1 flex md:justify-end">
+                        <span className="w-10 h-10 rounded-full border border-[var(--line)] group-hover:border-[var(--fg)] group-hover:bg-[var(--fg)] group-hover:text-white grid place-items-center transition">
+                          <ArrowUpRight className="w-4 h-4" />
+                        </span>
+                      </div>
+
+                      {/* Desktop Floating Hover Preview Card */}
+                      <AnimatePresence>
+                        {isHovered && proj.image && (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.92, y: 8 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.94, y: 6 }}
+                            transition={{ duration: 0.22 }}
+                            className="hidden lg:block pointer-events-none absolute left-[24%] top-1/2 -translate-y-1/2 z-30 w-72 aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-[#111]"
+                          >
+                            <img
+                              src={proj.image}
+                              alt={proj.title}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
+                              <span className="w-20 h-20 rounded-full bg-[var(--fg)] text-[var(--canvas)] text-xs font-medium grid place-items-center shadow-xl">
+                                Details ↗
+                              </span>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </motion.div>
@@ -189,17 +215,19 @@ export default function PortfolioSection({
             transition={{ duration: 0.25 }}
           >
             {certificates.length === 0 ? (
-              <div className="glass-card p-10 text-center max-w-2xl mx-auto">
-                <Award className="w-10 h-10 text-blue-400 mx-auto mb-3 opacity-80" />
-                <p className="text-sm text-[var(--mut)]">
-                  No certificates added yet. Upload certificates from the Admin
-                  panel.
+              <div className="border-y border-[var(--line)] py-14 text-center">
+                <Award className="w-8 h-8 text-[var(--fg-muted)] mx-auto mb-3 opacity-85" />
+                <p className="text-sm text-[var(--fg-muted)]">
+                  No certificates uploaded yet.
                 </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {certificates.map((cert) => (
-                  <div key={cert.id} className="glass-card p-3.5 flex flex-col">
+                {certificates.map((cert, idx) => (
+                  <div
+                    key={cert.id}
+                    className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 flex flex-col justify-between transition hover:border-[var(--fg)]/50"
+                  >
                     {cert.image ? (
                       <button
                         type="button"
@@ -210,33 +238,35 @@ export default function PortfolioSection({
                             downloadable: true,
                           })
                         }
-                        className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-pointer"
+                        className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-black/40 border border-[var(--line)] cursor-pointer"
                       >
                         <img
                           src={cert.image}
                           alt={cert.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                         />
-                        <div className="absolute inset-0 bg-slate-950/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                          <span className="px-3.5 py-1.5 rounded-full bg-blue-600 text-white text-xs font-medium inline-flex items-center gap-1.5">
-                            <Maximize2 className="w-3.5 h-3.5" /> View Fullscreen
+                        <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                          <span className="px-4 py-2 rounded-full bg-[var(--fg)] text-[var(--canvas)] text-xs font-medium inline-flex items-center gap-1.5">
+                            <Maximize2 className="w-3.5 h-3.5" /> Inspect
                           </span>
                         </div>
                       </button>
                     ) : (
-                      <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-blue-950/60 to-slate-900 border border-blue-500/20 flex flex-col items-center justify-center text-blue-400/80">
-                        <Award className="w-12 h-12 mb-2" />
-                        <span className="text-[11px] font-mono-code uppercase tracking-widest text-slate-400">
-                          No Image
-                        </span>
+                      <div className="aspect-[4/3] rounded-xl border border-[var(--line)] flex flex-col items-center justify-center text-[var(--fg-muted)]">
+                        <Award className="w-10 h-10 mb-2 text-[var(--fg-muted)]" />
+                        <span className="text-xs font-mono-code">No Image</span>
                       </div>
                     )}
-                    <div className="mt-3 flex items-start justify-between gap-2">
+
+                    <div className="mt-4 flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-sm truncate">
+                        <span className="text-[11px] font-mono-code text-[var(--fg-muted)]">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <h3 className="font-semibold text-sm leading-snug mt-0.5">
                           {cert.title}
                         </h3>
-                        <p className="text-xs text-[var(--mut)] truncate">
+                        <p className="text-xs text-[var(--fg-muted)] mt-1">
                           {[cert.issuer, cert.date].filter(Boolean).join(" · ")}
                         </p>
                       </div>
@@ -245,7 +275,7 @@ export default function PortfolioSection({
                           href={cert.image}
                           download
                           aria-label={`Download ${cert.title}`}
-                          className="p-2 rounded-lg border border-[var(--line)] hover:border-blue-400/50 transition shrink-0"
+                          className="p-2 rounded-full border border-[var(--line)] hover:border-[var(--fg)] transition shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                         </a>
@@ -267,17 +297,19 @@ export default function PortfolioSection({
             transition={{ duration: 0.25 }}
           >
             {achievements.length === 0 ? (
-              <div className="glass-card p-10 text-center max-w-2xl mx-auto">
-                <Trophy className="w-10 h-10 text-blue-400 mx-auto mb-3 opacity-80" />
-                <p className="text-sm text-[var(--mut)]">
-                  No achievements added yet. Add award photos in the Admin
-                  panel.
+              <div className="border-y border-[var(--line)] py-14 text-center">
+                <Trophy className="w-8 h-8 text-[var(--fg-muted)] mx-auto mb-3 opacity-85" />
+                <p className="text-sm text-[var(--fg-muted)]">
+                  No achievements added yet.
                 </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {achievements.map((ach) => (
-                  <div key={ach.id} className="glass-card p-4 flex flex-col">
+                {achievements.map((ach, idx) => (
+                  <div
+                    key={ach.id}
+                    className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 flex flex-col"
+                  >
                     {ach.image ? (
                       <button
                         type="button"
@@ -288,7 +320,7 @@ export default function PortfolioSection({
                             downloadable: true,
                           })
                         }
-                        className="aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 border border-slate-800 mb-3 cursor-pointer"
+                        className="aspect-[4/3] rounded-xl overflow-hidden bg-black/40 border border-[var(--line)] mb-4 cursor-pointer"
                       >
                         <img
                           src={ach.image}
@@ -297,21 +329,24 @@ export default function PortfolioSection({
                         />
                       </button>
                     ) : (
-                      <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-blue-950/60 to-slate-900 border border-blue-500/20 mb-3 flex flex-col items-center justify-center text-blue-400/80">
-                        <Trophy className="w-14 h-14 mb-2" />
-                        <span className="text-[11px] font-mono-code uppercase tracking-widest text-slate-400">
+                      <div className="aspect-[4/3] rounded-xl border border-[var(--line)] bg-[var(--canvas)]/40 mb-4 flex flex-col items-center justify-center text-[var(--fg-muted)]">
+                        <Trophy className="w-10 h-10 mb-2 text-[var(--fg-muted)]" />
+                        <span className="text-[11px] font-mono-code uppercase tracking-widest">
                           Photo Coming Soon
                         </span>
                       </div>
                     )}
-                    <h3 className="font-display font-bold text-base">
+                    <span className="text-[11px] font-mono-code text-[var(--fg-muted)]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="font-display font-bold text-base mt-0.5">
                       {ach.title}
                     </h3>
-                    <p className="text-xs text-blue-400 mt-0.5">
+                    <p className="text-xs text-[var(--fg-muted)] mt-0.5">
                       {[ach.issuer, ach.date].filter(Boolean).join(" · ")}
                     </p>
                     {ach.description && (
-                      <p className="text-xs text-[var(--mut)] mt-2 leading-relaxed">
+                      <p className="text-xs text-[var(--fg-muted)] mt-2 leading-relaxed">
                         {ach.description}
                       </p>
                     )}
@@ -329,52 +364,57 @@ export default function PortfolioSection({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25 }}
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
           >
-            {techStack.map((t) => (
+            {techStack.map((t, idx) => (
               <div
                 key={t.id || t.name}
-                style={{ "--c": t.color || "#3b82f6" }}
-                className="glass-card tech-tile flex flex-col items-center justify-center gap-3 p-6 text-center"
+                className="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 flex flex-col justify-between gap-5 transition hover:border-[var(--fg)] hover:-translate-y-1"
               >
-                <TechIcon
-                  iconKey={t.iconKey}
-                  name={t.name}
-                  color={t.color || "#3b82f6"}
-                />
-                <span className="text-sm font-medium">{t.name}</span>
+                <div className="flex items-start justify-between">
+                  <span className="text-[11px] font-mono-code text-[var(--fg-muted)] group-hover:text-[var(--fg-muted)] transition">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <TechIcon
+                    iconKey={t.iconKey}
+                    name={t.name}
+                    color={t.color || "#eeece8"}
+                  />
+                </div>
+                <div className="font-display font-semibold text-base tracking-tight">
+                  {t.name}
+                </div>
               </div>
             ))}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Project Detail Modal (matching video's /project/... detail view) */}
+      {/* Project Detail Modal */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[75] bg-[#050816]/90 backdrop-blur-md overflow-y-auto p-4 sm:p-8"
+            className="fixed inset-0 z-[80] bg-[#0a0a0a]/90 backdrop-blur-md overflow-y-auto p-4 sm:p-8"
             onClick={(e) =>
               e.target === e.currentTarget && setSelectedProject(null)
             }
           >
-            <div className="max-w-5xl mx-auto mt-8 mb-12 glass-card p-6 sm:p-10">
+            <div className="max-w-5xl mx-auto mt-8 mb-12 rounded-3xl border border-white/15 bg-[#111114] text-[#eeece8] p-6 sm:p-10 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
                 <div className="flex items-center gap-3 text-sm">
                   <button
                     type="button"
                     onClick={() => setSelectedProject(null)}
-                    className="btn-secondary !px-4 !py-2 text-xs"
+                    className="btn-outline-editorial !border-white/20 !text-white !px-4 !py-1.5 text-xs"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    Back
+                    <ArrowLeft className="w-3.5 h-3.5" /> Back
                   </button>
-                  <span className="text-[var(--mut)] text-xs sm:text-sm">
+                  <span className="text-white/50 text-xs sm:text-sm">
                     Projects &gt;{" "}
-                    <span className="text-[var(--fg)] font-medium">
+                    <span className="text-white font-medium">
                       {selectedProject.title}
                     </span>
                   </span>
@@ -383,7 +423,7 @@ export default function PortfolioSection({
                   type="button"
                   onClick={() => setSelectedProject(null)}
                   aria-label="Close project details"
-                  className="w-9 h-9 rounded-full border border-[var(--line)] grid place-items-center hover:border-blue-400/50 transition"
+                  className="w-9 h-9 rounded-full border border-white/15 grid place-items-center hover:border-[var(--fg)] transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -391,10 +431,10 @@ export default function PortfolioSection({
 
               <div className="grid lg:grid-cols-12 gap-8 items-start">
                 <div className="lg:col-span-6 space-y-6">
-                  <h3 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+                  <h3 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em]">
                     {selectedProject.title}
                   </h3>
-                  <p className="text-sm sm:text-base text-[var(--mut)] leading-relaxed whitespace-pre-line">
+                  <p className="text-sm sm:text-base text-white/65 leading-relaxed whitespace-pre-line">
                     {selectedProject.description ||
                       selectedProject.shortDescription}
                   </p>
@@ -402,14 +442,14 @@ export default function PortfolioSection({
                   {Array.isArray(selectedProject.technologies) &&
                     selectedProject.technologies.length > 0 && (
                       <div>
-                        <p className="text-xs font-mono-code uppercase tracking-widest text-blue-400 mb-3 flex items-center gap-1.5">
-                          <Code2 className="w-3.5 h-3.5" /> Technologies Used
+                        <p className="section-label text-[var(--fg-muted)] mb-3">
+                          Technologies Used
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {selectedProject.technologies.map((tech) => (
                             <span
                               key={tech}
-                              className="px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/25 text-xs font-medium text-[var(--fg)]"
+                              className="px-3 py-1 rounded-full bg-white/5 border border-white/15 text-xs text-white/90"
                             >
                               {tech}
                             </span>
@@ -424,9 +464,10 @@ export default function PortfolioSection({
                         href={selectedProject.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-primary text-xs"
+                        className="btn-editorial !py-2.5 !px-5 text-xs"
                       >
-                        Live Demo <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Visit Site</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     )}
                     {selectedProject.githubUrl && (
@@ -434,7 +475,7 @@ export default function PortfolioSection({
                         href={selectedProject.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-secondary text-xs"
+                        className="btn-outline-editorial !border-white/20 !text-white !py-2.5 !px-5 text-xs"
                       >
                         Source Code <ExternalLink className="w-3.5 h-3.5" />
                       </a>
@@ -443,7 +484,7 @@ export default function PortfolioSection({
                 </div>
 
                 <div className="lg:col-span-6">
-                  <div className="rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-950 shadow-2xl">
+                  <div className="rounded-2xl overflow-hidden border border-white/15 bg-black">
                     {selectedProject.image ? (
                       <img
                         src={selectedProject.image}
@@ -451,7 +492,7 @@ export default function PortfolioSection({
                         className="w-full h-auto block"
                       />
                     ) : (
-                      <div className="aspect-video grid place-items-center text-slate-500">
+                      <div className="aspect-video grid place-items-center text-white/40 text-sm">
                         No preview image uploaded
                       </div>
                     )}
@@ -463,21 +504,21 @@ export default function PortfolioSection({
         )}
       </AnimatePresence>
 
-      {/* Image Lightbox Modal */}
+      {/* Lightbox Modal */}
       <AnimatePresence>
         {lightbox && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] bg-[#050816]/90 backdrop-blur-md p-4 sm:p-8 flex flex-col items-center justify-center"
+            className="fixed inset-0 z-[85] bg-[#0a0a0a]/92 backdrop-blur-md p-4 sm:p-8 flex flex-col items-center justify-center"
             onClick={(e) => e.target === e.currentTarget && setLightbox(null)}
           >
             <button
               type="button"
               onClick={() => setLightbox(null)}
               aria-label="Close lightbox"
-              className="fixed top-5 right-5 w-10 h-10 rounded-full border border-slate-700 bg-slate-900/90 text-white grid place-items-center hover:border-blue-400 transition"
+              className="fixed top-5 right-5 w-10 h-10 rounded-full border border-white/20 bg-[#141414] text-white grid place-items-center hover:border-[var(--fg)] transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -486,14 +527,14 @@ export default function PortfolioSection({
                 ref={lightboxImgRef}
                 src={lightbox.src}
                 alt={lightbox.title}
-                className="max-h-[76vh] w-auto mx-auto rounded-2xl border border-slate-700/70 shadow-2xl"
+                className="max-h-[76vh] w-auto mx-auto rounded-2xl border border-white/15 shadow-2xl"
               />
               <div className="flex flex-wrap items-center justify-center gap-3 text-white">
                 <span className="text-sm font-medium">{lightbox.title}</span>
                 <button
                   type="button"
                   onClick={enterFullscreen}
-                  className="btn-secondary !text-white !border-slate-700 !bg-slate-900/80 !px-4 !py-2 text-xs"
+                  className="btn-outline-editorial !border-white/20 !text-white !px-4 !py-2 text-xs"
                 >
                   <Maximize2 className="w-3.5 h-3.5" /> Fullscreen
                 </button>
@@ -501,9 +542,10 @@ export default function PortfolioSection({
                   <a
                     href={lightbox.src}
                     download
-                    className="btn-primary !px-4 !py-2 text-xs"
+                    className="btn-editorial !px-4 !py-2 text-xs"
                   >
-                    <Download className="w-3.5 h-3.5" /> Download
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download</span>
                   </a>
                 )}
               </div>
