@@ -142,13 +142,13 @@
     },
     {
       "id": "tech-css",
-      "name": "CSS3",
+      "name": "CSS",
       "color": "#2965F1",
       "iconKey": "css"
     },
     {
       "id": "tech-html",
-      "name": "HTML5",
+      "name": "HTML",
       "color": "#E34F26",
       "iconKey": "html"
     },
@@ -239,13 +239,5 @@
       "duration": "03:35"
     }
   ],
-  "comments": [
-    {
-      "id": "cmt-1",
-      "name": "Rommar Samonte",
-      "message": "Welcome to my updated portfolio! Feel free to leave a message or feedback below.",
-      "avatar": "/images/pfp.png",
-      "createdAt": "2026-12-01T12:00:00.000Z"
-    }
-  ]
+  "comments": []
 }

@@ -10,9 +10,11 @@ import {
   ImagePlus,
   Mail,
   MessageSquare,
+  Paperclip,
   Send,
   Share2,
   User,
+  X,
 } from "lucide-react";
 import Preloader from "./Preloader";
 import ParticlePortrait from "./ParticlePortrait";
@@ -67,10 +69,11 @@ export default function PortfolioClient({ initialData }) {
   const [localTimePHT, setLocalTimePHT] = useState("");
 
   // Contact form
+  const [contactFile, setContactFile] = useState(null);
   const [contactStatus, setContactStatus] = useState("");
   const [sendingContact, setSendingContact] = useState(false);
 
-  // Guestbook comments
+  // Comments
   const [comments, setComments] = useState(initialData?.comments || []);
   const [commentName, setCommentName] = useState("");
   const [commentMsg, setCommentMsg] = useState("");
@@ -102,14 +105,30 @@ export default function PortfolioClient({ initialData }) {
     return () => clearInterval(id);
   }, []);
 
-  // Refresh portfolio data on mount so edits from /admin reflect immediately
+  // Refresh portfolio data on mount & merge any locally cached comments
   useEffect(() => {
+    const mergeLocal = (serverComments) => {
+      try {
+        const localRaw = localStorage.getItem("rommar_portfolio_comments");
+        const localList = localRaw ? JSON.parse(localRaw) : [];
+        if (!Array.isArray(localList) || !localList.length) return serverComments;
+        const ids = new Set(serverComments.map((c) => c.id));
+        return [...localList.filter((c) => !ids.has(c.id)), ...serverComments];
+      } catch {
+        return serverComments;
+      }
+    };
+
+    setComments((prev) => mergeLocal(prev));
+
     fetch("/api/portfolio", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((fresh) => {
         if (fresh?.profile) {
           setData(fresh);
-          if (Array.isArray(fresh.comments)) setComments(fresh.comments);
+          if (Array.isArray(fresh.comments)) {
+            setComments(mergeLocal(fresh.comments));
+          }
         }
       })
       .catch(() => {});
@@ -192,57 +211,119 @@ export default function PortfolioClient({ initialData }) {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
+  function compressAvatarToDataUrl(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onerror = () => resolve("");
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => resolve("");
+        img.onload = () => {
+          const maxSide = 160;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return resolve("");
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          } catch {
+            resolve("");
+          }
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function handleContactSubmit(e) {
     e.preventDefault();
     const form = e.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
-    if (
-      !String(fields.name || "").trim() ||
-      !/^\S+@\S+\.\S+$/.test(String(fields.email || "")) ||
-      !String(fields.message || "").trim()
-    ) {
+    const senderName = String(fields.name || "").trim();
+    const senderEmail = String(fields.email || "").trim();
+    const senderMsg = String(fields.message || "").trim();
+
+    if (!senderName || !/^\S+@\S+\.\S+$/.test(senderEmail) || !senderMsg) {
       setContactStatus("Please fill in your name, a valid email, and a message.");
       return;
     }
 
     const emailTo = data?.profile?.email || "rommarsamonte08@gmail.com";
-    const openMailApp = () => {
-      window.location.href = `mailto:${emailTo}?subject=${encodeURIComponent(
-        "Portfolio message from " + fields.name
-      )}&body=${encodeURIComponent(
-        fields.message + "\n\n" + fields.name + " (" + fields.email + ")"
+    const openGmail = () => {
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+        emailTo
+      )}&su=${encodeURIComponent("Portfolio message from " + senderName)}&body=${encodeURIComponent(
+        senderMsg + "\n\nFrom: " + senderName + " (" + senderEmail + ")"
       )}`;
-      setContactStatus("Opening your email app to send...");
+      window.open(gmailUrl, "_blank", "noopener,noreferrer");
+      setContactStatus("Opening Gmail to send your message...");
     };
 
     if (!WEB3KEY) {
-      openMailApp();
+      openGmail();
       return;
     }
 
     setSendingContact(true);
     setContactStatus("Sending...");
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          access_key: WEB3KEY,
-          name: fields.name,
-          email: fields.email,
-          message: fields.message,
-          subject: "Portfolio message from " + fields.name,
-        }),
-      });
-      const json = await res.json();
-      if (!json.success) throw new Error("Failed");
+      let sent = false;
+
+      if (contactFile) {
+        const fd = new FormData();
+        fd.append("access_key", WEB3KEY);
+        fd.append("name", senderName);
+        fd.append("email", senderEmail);
+        fd.append("message", senderMsg);
+        fd.append("subject", "Portfolio message from " + senderName);
+        fd.append("attachment", contactFile);
+
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          body: fd,
+        });
+        const json = await res.json();
+        if (json.success) {
+          sent = true;
+        }
+      }
+
+      if (!sent) {
+        const fileNote = contactFile
+          ? `\n\n[Attached file: ${contactFile.name} (${Math.max(
+              1,
+              Math.round(contactFile.size / 1024)
+            )} KB)]`
+          : "";
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            access_key: WEB3KEY,
+            name: senderName,
+            email: senderEmail,
+            message: senderMsg + fileNote,
+            subject: "Portfolio message from " + senderName,
+          }),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error("Failed");
+      }
+
       setContactStatus("Message sent. Thank you!");
+      setContactFile(null);
       form.reset();
     } catch {
-      openMailApp();
+      openGmail();
     } finally {
       setSendingContact(false);
     }
@@ -254,18 +335,53 @@ export default function PortfolioClient({ initialData }) {
       setCommentStatus("Please enter your name and comment.");
       return;
     }
+    if (commentFile && commentFile.size > 5 * 1024 * 1024) {
+      setCommentStatus("Profile photo must be 5 MB or smaller.");
+      return;
+    }
+
     setPostingComment(true);
     setCommentStatus("Posting...");
     try {
-      const fd = new FormData();
-      fd.append("name", commentName.trim());
-      fd.append("message", commentMsg.trim());
-      if (commentFile) fd.append("avatar", commentFile);
+      let avatarDataUrl = "";
+      if (commentFile) {
+        avatarDataUrl = await compressAvatarToDataUrl(commentFile);
+      }
 
-      const res = await fetch("/api/comments", { method: "POST", body: fd });
+      const res = await fetch("/api/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: commentName.trim(),
+          message: commentMsg.trim(),
+          avatarDataUrl,
+        }),
+      });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not post comment.");
-      setComments(json.comments || []);
+
+      const posted = json.comment;
+      const serverList = Array.isArray(json.comments) ? json.comments : [];
+      setComments((prev) => {
+        const merged = serverList.length ? serverList : [posted, ...prev];
+        try {
+          const existingLocal = JSON.parse(
+            localStorage.getItem("rommar_portfolio_comments") || "[]"
+          );
+          const nextLocal = [
+            posted,
+            ...(Array.isArray(existingLocal) ? existingLocal : []).filter(
+              (c) => c.id !== posted.id
+            ),
+          ].slice(0, 30);
+          localStorage.setItem(
+            "rommar_portfolio_comments",
+            JSON.stringify(nextLocal)
+          );
+        } catch {}
+        return merged;
+      });
+
       setCommentName("");
       setCommentMsg("");
       setCommentFile(null);
@@ -721,7 +837,7 @@ export default function PortfolioClient({ initialData }) {
             <span className="text-xs font-mono-code text-[var(--fg-muted)]">
               (05)
             </span>
-            <span className="section-label">Contact &amp; Guestbook</span>
+            <span className="section-label">Contact &amp; Comments</span>
           </div>
           <span className="text-xs text-[var(--fg-muted)]">
             Say hello or leave a note
@@ -785,6 +901,38 @@ export default function PortfolioClient({ initialData }) {
                 />
               </div>
 
+              <div>
+                <label className="text-xs font-medium text-[var(--fg-muted)] mb-1.5 flex items-center gap-1.5">
+                  <Paperclip className="w-3.5 h-3.5 text-[var(--fg)]" /> File
+                  (optional)
+                </label>
+                <div className="flex items-center gap-2">
+                  <label className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-[var(--line)] hover:border-[var(--fg)] text-xs cursor-pointer transition truncate">
+                    <Paperclip className="w-3.5 h-3.5 text-[var(--fg)] shrink-0" />
+                    <span className="truncate">
+                      {contactFile ? contactFile.name : "Attach a file (optional)"}
+                    </span>
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) =>
+                        setContactFile(e.target.files?.[0] || null)
+                      }
+                    />
+                  </label>
+                  {contactFile && (
+                    <button
+                      type="button"
+                      onClick={() => setContactFile(null)}
+                      aria-label="Remove attached file"
+                      className="w-9 h-9 rounded-xl border border-[var(--line)] hover:border-[var(--fg)] grid place-items-center shrink-0 cursor-pointer transition"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <button
                 type="submit"
                 disabled={sendingContact}
@@ -832,24 +980,17 @@ export default function PortfolioClient({ initialData }) {
             </div>
           </div>
 
-          {/* Right: Elevated Guestbook / Comments Card (matching white chat card on light sand) */}
+          {/* Right: Comments Card */}
           <div className="lg:col-span-7">
             <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface-elevated)] p-6 sm:p-8 shadow-xl">
               <div className="flex items-center justify-between pb-4 mb-6 border-b border-[var(--line)]">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={profile.pfp || "/images/pfp.png"}
-                    alt={profile.name || "Rommar"}
-                    className="w-9 h-9 rounded-full object-cover object-top border border-[var(--line)]"
-                  />
-                  <div>
-                    <h3 className="font-display font-bold text-base">
-                      Guestbook ({comments.length})
-                    </h3>
-                    <p className="text-xs text-[var(--fg-muted)]">
-                      Leave a comment or feedback
-                    </p>
-                  </div>
+                <div>
+                  <h3 className="font-display font-bold text-base">
+                    Comments
+                  </h3>
+                  <p className="text-xs text-[var(--fg-muted)]">
+                    Leave a comment or feedback
+                  </p>
                 </div>
               </div>
 
@@ -907,39 +1048,45 @@ export default function PortfolioClient({ initialData }) {
               </form>
 
               <div className="mt-8 pt-6 border-t border-[var(--line)] space-y-3 max-h-80 overflow-y-auto pr-1">
-                {comments.map((c) => (
-                  <div
-                    key={c.id}
-                    className="p-4 rounded-2xl border border-[var(--line)] bg-[var(--canvas)]/35 flex items-start gap-3.5"
-                  >
-                    {c.avatar ? (
-                      <img
-                        src={c.avatar}
-                        alt={c.name}
-                        className="w-9 h-9 rounded-full object-cover border border-[var(--line)] shrink-0"
-                      />
-                    ) : (
-                      <div className="w-9 h-9 rounded-full bg-[var(--fg)]/12 text-[var(--fg)] font-bold text-xs grid place-items-center shrink-0">
-                        {(c.name || "V").slice(0, 1).toUpperCase()}
+                {comments.length === 0 ? (
+                  <p className="text-xs text-[var(--fg-muted)] text-center py-4">
+                    No comments yet. Be the first to leave one!
+                  </p>
+                ) : (
+                  comments.map((c) => (
+                    <div
+                      key={c.id}
+                      className="p-4 rounded-2xl border border-[var(--line)] bg-[var(--canvas)]/35 flex items-start gap-3.5"
+                    >
+                      {c.avatar ? (
+                        <img
+                          src={c.avatar}
+                          alt={c.name}
+                          className="w-9 h-9 rounded-full object-cover border border-[var(--line)] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-[var(--fg)]/12 text-[var(--fg)] font-bold text-xs grid place-items-center shrink-0">
+                          {(c.name || "V").slice(0, 1).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-sm truncate">
+                            {c.name}
+                          </span>
+                          <span className="text-[11px] font-mono-code text-[var(--fg-muted)] shrink-0">
+                            {c.createdAt
+                              ? new Date(c.createdAt).toLocaleDateString()
+                              : ""}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm text-[var(--fg-muted)] mt-1 leading-relaxed">
+                          {c.message}
+                        </p>
                       </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-sm truncate">
-                          {c.name}
-                        </span>
-                        <span className="text-[11px] font-mono-code text-[var(--fg-muted)] shrink-0">
-                          {c.createdAt
-                            ? new Date(c.createdAt).toLocaleDateString()
-                            : ""}
-                        </span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-[var(--fg-muted)] mt-1 leading-relaxed">
-                        {c.message}
-                      </p>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -1006,7 +1153,11 @@ export default function PortfolioClient({ initialData }) {
 
             <div className="lg:col-span-3 flex lg:justify-end">
               <a
-                href={`mailto:${profile.email || "rommarsamonte08@gmail.com"}`}
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                  profile.email || "rommarsamonte08@gmail.com"
+                )}&su=${encodeURIComponent("Portfolio Inquiry")}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-[var(--fg)] text-[var(--canvas)] flex flex-col items-center justify-center gap-1.5 text-sm font-semibold shadow-2xl hover:scale-105 transition"
               >
                 <span>Email me</span>
@@ -1018,7 +1169,11 @@ export default function PortfolioClient({ initialData }) {
           {/* Pill Contact Buttons */}
           <div className="flex flex-wrap gap-3">
             <a
-              href={`mailto:${profile.email || "rommarsamonte08@gmail.com"}`}
+              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                profile.email || "rommarsamonte08@gmail.com"
+              )}&su=${encodeURIComponent("Portfolio Inquiry")}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-outline-editorial text-xs sm:text-sm"
             >
               {profile.email || "rommarsamonte08@gmail.com"}
